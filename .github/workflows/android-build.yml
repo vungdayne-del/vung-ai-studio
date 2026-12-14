@@ -1,0 +1,68 @@
+name: Android Build
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEYSTORE: ${{ secrets.VUNGAI_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Biên dịch và đóng gói APK debug
+        run: gradle :app:assembleDebug --stacktrace
+
+      - name: Giải mã khóa ký (chỉ khi đã cấu hình Secrets)
+        if: env.HAS_KEYSTORE == 'true'
+        run: |
+          echo "${{ secrets.VUNGAI_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "VUNGAI_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          echo "VUNGAI_KEYSTORE_PASSWORD=${{ secrets.VUNGAI_KEYSTORE_PASSWORD }}" >> "$GITHUB_ENV"
+          echo "VUNGAI_KEY_ALIAS=${{ secrets.VUNGAI_KEY_ALIAS }}" >> "$GITHUB_ENV"
+          echo "VUNGAI_KEY_PASSWORD=${{ secrets.VUNGAI_KEY_PASSWORD }}" >> "$GITHUB_ENV"
+
+      - name: Đóng gói APK release đã ký
+        if: env.HAS_KEYSTORE == 'true'
+        run: gradle :app:assembleRelease --stacktrace
+
+      - name: Tải APK debug lên Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Tải APK release lên Artifacts
+        if: env.HAS_KEYSTORE == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - name: Tạo GitHub Release khi có tag phiên bản
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/release/app-release.apk
+          fail_on_unmatched_files: false

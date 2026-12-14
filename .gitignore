@@ -1,0 +1,17 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures
+.externalNativeBuild
+.cxx
+
+# Khóa ký ứng dụng và bí mật: KHÔNG bao giờ commit
+*.jks
+*.keystore
+keystore.properties
+secrets.properties
+.env
