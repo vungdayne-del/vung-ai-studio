@@ -1,6 +1,7 @@
 package com.vungai.studio.model
 
 import android.net.Uri
+import java.io.File
 import java.util.UUID
 
 interface Labeled {
@@ -100,8 +101,11 @@ data class VideoConfig(
         get() = if (duration == DurationOption.CUSTOM) customSeconds else duration.seconds
 }
 
+/** Tài liệu đã được sao chép vào bộ nhớ riêng của ứng dụng tại [path]. */
 data class MediaItem(
-    val uri: Uri,
+    val path: String,
     val isVideo: Boolean,
     val id: String = UUID.randomUUID().toString(),
-)
+) {
+    val uri: Uri get() = Uri.fromFile(File(path))
+}

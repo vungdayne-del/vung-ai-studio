@@ -3,7 +3,12 @@
 Ứng dụng Android sản xuất video AI cho nội dung khoa học, thiên văn, vũ trụ, công nghệ, Trái Đất và tâm lý học.
 Kotlin · Jetpack Compose · MVVM · DataStore · GitHub Actions.
 
-## Tình trạng hiện tại: phiên bản 0.1.0 (Giai đoạn 1)
+## Tình trạng hiện tại: phiên bản 0.2.0 (Giai đoạn 1 và 2)
+
+**Mới ở 0.2.0:** ảnh/video bạn chọn được sao chép vào bộ nhớ riêng của app và lưu danh sách bằng Room.
+Đóng hẳn app rồi mở lại, dự án hiện tại vẫn còn. Có hiển thị dung lượng đang dùng và báo lỗi khi hết bộ nhớ.
+Xóa cảnh hoặc "Xóa tất cả" sẽ xóa luôn tệp đã sao chép.
+Hiện app có **một dự án hiện tại**; chưa có danh sách nhiều dự án và chưa chọn được thư mục xuất (cần khi có bước xuất video).
 
 **Đã hoạt động thật**
 
@@ -18,7 +23,7 @@ Kotlin · Jetpack Compose · MVVM · DataStore · GitHub Actions.
 
 | Chức năng | Giai đoạn |
 |---|---|
-| Lưu dự án / danh sách tài liệu qua lần mở sau (hiện danh sách ảnh/video chỉ nằm trong phiên làm việc) | 2 |
+| Nhiều dự án, đặt tên dự án, chọn thư mục xuất video | 2 (phần còn lại) / 4 |
 | Cấu hình API Key, kết nối Gemini / OpenAI / ElevenLabs, giọng đọc thật, nghe thử, tìm ảnh, tạo video | 3 |
 | Xuất SRT, nhạc nền, phông chữ trên video, hiệu ứng, ghép/xử lý video | 4 |
 | Bộ não AI, thư viện kiến thức (RAG), phòng nghiên cứu | 5 |
@@ -98,5 +103,5 @@ app/src/main/java/com/vungai/studio/
 
 ## Trạng thái kiểm thử
 
-Bản 0.1.0 **chưa được biên dịch hay cài thử trên thiết bị** trong môi trường tạo mã. Lần build đầu tiên trên GitHub Actions
-là phép thử đầu tiên. Nếu có lỗi biên dịch, hãy gửi nhật ký lỗi để sửa.
+Bản 0.1.0 đã build thành công trên GitHub Actions (theo người dùng báo). Bản 0.2.0 (thêm Room + KSP) **chưa được biên dịch hay cài thử**
+trong môi trường tạo mã. Nếu build lỗi, hãy gửi nhật ký lỗi để sửa.

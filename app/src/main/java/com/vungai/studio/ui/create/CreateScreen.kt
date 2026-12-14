@@ -101,6 +101,8 @@ fun CreateScreen(vm: CreateViewModel, snackbar: SnackbarHostState, modifier: Mod
     val config by vm.config.collectAsStateWithLifecycle()
     val media by vm.media.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
+    val importing by vm.importing.collectAsStateWithLifecycle()
+    val usedBytes by vm.usedBytes.collectAsStateWithLifecycle()
     var sheet by remember { mutableStateOf<SheetType?>(null) }
 
     LaunchedEffect(message) {
@@ -143,8 +145,11 @@ fun CreateScreen(vm: CreateViewModel, snackbar: SnackbarHostState, modifier: Mod
             val photos = media.count { !it.isVideo }
             val videos = media.count { it.isVideo }
             Text(
-                if (media.isEmpty()) "Chưa có tài liệu nào. Hãy thêm ảnh hoặc video."
-                else "Đã chọn $photos ảnh · $videos video",
+                when {
+                    importing -> "Đang sao chép tài liệu vào bộ nhớ ứng dụng…"
+                    media.isEmpty() -> "Chưa có tài liệu nào. Hãy thêm ảnh hoặc video."
+                    else -> "Đã lưu $photos ảnh · $videos video · ${formatBytes(usedBytes)}"
+                },
                 color = VungColors.Muted,
                 fontSize = 13.sp,
             )
@@ -287,6 +292,12 @@ fun CreateScreen(vm: CreateViewModel, snackbar: SnackbarHostState, modifier: Mod
             }
         }
     }
+}
+
+private fun formatBytes(bytes: Long): String = when {
+    bytes >= 1024L * 1024 * 1024 -> "%.1f GB".format(bytes / (1024.0 * 1024 * 1024))
+    bytes >= 1024L * 1024 -> "%.1f MB".format(bytes / (1024.0 * 1024))
+    else -> "${bytes / 1024} KB"
 }
 
 private fun durationLabel(option: DurationOption, custom: Int): String =
