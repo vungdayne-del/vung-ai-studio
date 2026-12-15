@@ -28,8 +28,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vungai.studio.ui.NotImplementedScreen
+import com.vungai.studio.ui.config.ConfigScreen
 import com.vungai.studio.ui.create.CreateScreen
 import com.vungai.studio.ui.create.CreateViewModel
+import com.vungai.studio.ui.history.HistoryScreen
 import com.vungai.studio.ui.theme.VungColors
 import com.vungai.studio.ui.theme.VungTheme
 
@@ -79,14 +81,8 @@ class MainActivity : ComponentActivity() {
                     val m = Modifier.padding(padding)
                     when (selected) {
                         0 -> CreateScreen(vm, snackbar, m)
-                        1 -> NotImplementedScreen(
-                            "Cấu hình API", "Giai đoạn 3 và 6",
-                            "Thêm/sửa/xóa API Key, chọn nhà cung cấp (Gemini, OpenAI, ElevenLabs) và kiểm tra kết nối.", m,
-                        )
-                        2 -> NotImplementedScreen(
-                            "Lịch sử", "Giai đoạn 6",
-                            "Danh sách video đã tạo sẽ xuất hiện ở đây khi chức năng tạo video hoạt động.", m,
-                        )
+                        1 -> ConfigScreen(m)
+                        2 -> HistoryScreen(m)
                         3 -> NotImplementedScreen(
                             "Tín dụng AI", "Giai đoạn 6",
                             "Chưa có hệ thống tín dụng hay thanh toán. Màn hình này sẽ thống kê mức dùng API thực tế.", m,

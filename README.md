@@ -3,33 +3,36 @@
 Ứng dụng Android sản xuất video AI cho nội dung khoa học, thiên văn, vũ trụ, công nghệ, Trái Đất và tâm lý học.
 Kotlin · Jetpack Compose · MVVM · DataStore · GitHub Actions.
 
-## Tình trạng hiện tại: phiên bản 0.2.0 (Giai đoạn 1 và 2)
+## Tình trạng hiện tại: phiên bản 0.3.0 (Giai đoạn 1, 2 và phần lớn Giai đoạn 3)
 
-**Mới ở 0.2.0:** ảnh/video bạn chọn được sao chép vào bộ nhớ riêng của app và lưu danh sách bằng Room.
-Đóng hẳn app rồi mở lại, dự án hiện tại vẫn còn. Có hiển thị dung lượng đang dùng và báo lỗi khi hết bộ nhớ.
-Xóa cảnh hoặc "Xóa tất cả" sẽ xóa luôn tệp đã sao chép.
-Hiện app có **một dự án hiện tại**; chưa có danh sách nhiều dự án và chưa chọn được thư mục xuất (cần khi có bước xuất video).
+**Hoạt động thật (khi bạn cấu hình khóa API hợp lệ)**
 
-**Đã hoạt động thật**
+- Giao diện tối, 5 tab; chọn ảnh/video; duyệt trước; lưu dự án bằng Room; cấu hình lưu bằng DataStore.
+- **Cấu hình:** thêm / thay / xóa khóa API cho Gemini, OpenAI, ElevenLabs, Pexels (mã hóa bằng Android Keystore), kiểm tra kết nối thật, sửa tên mô hình, chọn nhà cung cấp viết kịch bản và giọng đọc.
+- **Giọng đọc:** tải danh sách giọng từ API (ElevenLabs) hoặc danh sách giọng chuẩn của OpenAI (OpenAI không có API liệt kê giọng), nghe thử, chọn.
+- **Tìm ảnh:** tìm trên Pexels bằng từ khóa, hoặc để AI đổi mô tả thành từ khóa; chạm để thêm ảnh vào dự án.
+- **Tạo video:** kiểm tra đầu vào → hộp xác nhận chi phí → tác vụ nền (WorkManager): AI viết kịch bản (hoặc dùng lời thuyết minh bạn dán vào) → tạo giọng đọc qua API → ghép ảnh/video + giọng đọc thành MP4 ngay trên điện thoại (Media3 Transformer) theo tỷ lệ và chất lượng đã chọn.
+- **Lịch sử:** danh sách các lần tạo, tiến trình, hủy, tạo lại (giữ kịch bản và giọng đọc đã có, không gọi API lại), mở video, lưu vào Thư viện, xem lời thuyết minh, xóa.
 
-- Giao diện tối, thanh điều hướng 5 tab (Tạo video, Cấu hình, Lịch sử, Tín dụng AI, Tài khoản).
-- Trang Tạo video: chọn nhiều ảnh / nhiều video từ điện thoại bằng bộ chọn hệ thống (không cần cấp quyền).
-- Duyệt trước: xem thumbnail, đổi thứ tự cảnh, xóa cảnh, tính thời lượng dự kiến mỗi cảnh.
-- Bộ công cụ: đảo thứ tự, xóa tất cả.
-- Tuỳ chọn thời lượng, mẫu, kiểu giọng + tốc độ, nhạc, phông, phụ đề, hiệu ứng, chất lượng, watermark, ngôn ngữ, tỷ lệ khung hình. Tất cả được lưu bằng DataStore và còn nguyên sau khi mở lại app.
-- Nút **Tạo video** kiểm tra dữ liệu đầu vào và báo rõ rằng chưa có nhà cung cấp AI. Nó không giả lập thành công.
+**Giới hạn đã biết ở 0.3.0 (nói thẳng)**
 
-**Chưa triển khai (nói rõ để không gây hiểu nhầm)**
+- Chưa chạy thử với khóa API thật và chưa thử ghép video trên thiết bị thật. Cần bạn thử và báo lỗi.
+- Tác vụ chạy bằng WorkManager thông thường, chưa phải dịch vụ nền có thông báo. Video dài hoặc 2K có thể bị hệ điều hành dừng; khi đó tác vụ tự tiếp tục từ bước đã lưu (kịch bản, giọng đọc).
+- Hủy giữa chừng: dừng sau khi lời gọi API đang chạy trả về. Lời gọi đã gửi vẫn có thể bị tính phí.
+- Phông chữ, màu chữ, phụ đề, nhạc nền, hiệu ứng âm thanh, watermark **được lưu làm tùy chọn nhưng chưa được áp dụng lên video** (Giai đoạn 4). Chưa xuất/nhập SRT.
+- Mẫu video chỉ ảnh hưởng giọng điệu kịch bản AI; chưa có mẫu riêng của người dùng.
+- Mỗi lần chạy dùng danh sách cảnh hiện tại; thời lượng thật do độ dài giọng đọc quyết định, không phải con số chọn ở "Thời lượng" (số đó chỉ để AI viết kịch bản dài tương ứng).
+- 2K phụ thuộc bộ mã hóa của thiết bị; có thể lỗi trên máy yếu.
+- Chưa có tạo video trực tiếp bằng AI video từ xa (Veo, Runway…), chưa có tín dụng/chi phí thống kê (Giai đoạn 6).
 
-| Chức năng | Giai đoạn |
+| Chức năng chưa làm | Giai đoạn |
 |---|---|
-| Nhiều dự án, đặt tên dự án, chọn thư mục xuất video | 2 (phần còn lại) / 4 |
-| Cấu hình API Key, kết nối Gemini / OpenAI / ElevenLabs, giọng đọc thật, nghe thử, tìm ảnh, tạo video | 3 |
-| Xuất SRT, nhạc nền, phông chữ trên video, hiệu ứng, ghép/xử lý video | 4 |
+| Nhiều dự án, đặt tên, chọn thư mục xuất | 2 / 4 |
+| SRT, nhạc nền, phông chữ, hiệu ứng, watermark trên video | 4 |
 | Bộ não AI, thư viện kiến thức (RAG), phòng nghiên cứu | 5 |
-| Lịch sử, thống kê chi phí API, hoàn thiện cấu hình | 6 |
+| Thống kê chi phí API, cảnh báo chi phí chi tiết, kiểm thử | 6 |
 
-Tab Cấu hình, Lịch sử, Tín dụng AI, Tài khoản hiện chỉ hiển thị trạng thái "chưa triển khai". Không có số dư hay dữ liệu giả.
+Tab Tín dụng AI và Tài khoản hiện chỉ báo "chưa triển khai". Không có số dư giả.
 
 ## 1. Tải mã nguồn
 
@@ -41,7 +44,7 @@ Hoặc giải nén file ZIP, tạo repo mới trên GitHub và đẩy toàn bộ
 
 ## 2. Cấu hình API
 
-Chưa cần ở bản 0.1.0. Từ Giai đoạn 3, API Key được nhập **trong ứng dụng** (tab Cấu hình) và lưu trên máy.
+API Key được nhập **trong ứng dụng** (tab Cấu hình) và lưu mã hóa trên máy.
 Không đặt khóa bí mật trong mã nguồn, trong GitHub hay trong APK.
 
 ## 3. Build
@@ -103,5 +106,5 @@ app/src/main/java/com/vungai/studio/
 
 ## Trạng thái kiểm thử
 
-Bản 0.1.0 đã build thành công trên GitHub Actions (theo người dùng báo). Bản 0.2.0 (thêm Room + KSP) **chưa được biên dịch hay cài thử**
-trong môi trường tạo mã. Nếu build lỗi, hãy gửi nhật ký lỗi để sửa.
+Bản 0.1.0 và 0.2.0 đã build thành công trên GitHub Actions (theo người dùng báo). Bản 0.3.0 (thêm WorkManager, Media3, mạng) **chưa được biên dịch hay chạy thử**
+trong môi trường tạo mã. Nếu build lỗi hoặc tạo video lỗi, hãy gửi nhật ký lỗi hoặc thông báo trên màn hình để sửa.

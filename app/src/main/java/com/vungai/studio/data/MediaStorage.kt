@@ -34,6 +34,19 @@ class MediaStorage(private val context: Context) {
         return target to isVideo
     }
 
+    /** Lưu dữ liệu ảnh tải từ Internet. */
+    fun saveBytes(bytes: ByteArray, ext: String): File {
+        val target = File(dir, "${UUID.randomUUID()}.$ext")
+        try {
+            target.writeBytes(bytes)
+        } catch (e: IOException) {
+            target.delete()
+            if (dir.usableSpace < 5L * 1024 * 1024) throw OutOfSpaceException()
+            throw e
+        }
+        return target
+    }
+
     fun delete(path: String) {
         File(path).delete()
     }

@@ -90,7 +90,7 @@ import com.vungai.studio.ui.theme.VungColors
 import kotlin.math.roundToInt
 
 private enum class SheetType {
-    PREVIEW, TOOLS, DURATION, TEMPLATE, VOICE, MUSIC, FONT, SUBTITLE, SFX, QUALITY, LANGUAGE, ASPECT
+    SEARCH, PREVIEW, TOOLS, DURATION, TEMPLATE, VOICE, MUSIC, FONT, SUBTITLE, SFX, QUALITY, LANGUAGE, ASPECT
 }
 
 private const val APPLY_NOTE = "Lựa chọn được lưu trên máy và sẽ được áp dụng khi xuất video (Giai đoạn 4)."
@@ -137,7 +137,7 @@ fun CreateScreen(vm: CreateViewModel, snackbar: SnackbarHostState, modifier: Mod
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Chip(Icons.Outlined.Search, "Tìm kiếm hình ảnh", chevron = false, filled = true) {
-                    vm.showMessage("Chưa khả dụng: cần cấu hình API tìm kiếm hình ảnh (Giai đoạn 3).")
+                    sheet = SheetType.SEARCH
                 }
                 Chip(Icons.Outlined.Build, "Bộ công cụ", chevron = false) { sheet = SheetType.TOOLS }
             }
@@ -154,6 +154,7 @@ fun CreateScreen(vm: CreateViewModel, snackbar: SnackbarHostState, modifier: Mod
                 fontSize = 13.sp,
             )
             Box(Modifier.fillMaxWidth().height(1.dp).background(VungColors.Border))
+            TopicInput(vm)
 
             Chip(Icons.Outlined.Visibility, "Duyệt trước khi dựng") { sheet = SheetType.PREVIEW }
             Chip(Icons.Outlined.Schedule, "Thời lượng · ${durationLabel(config.duration, config.customSeconds)}") {
@@ -198,6 +199,8 @@ fun CreateScreen(vm: CreateViewModel, snackbar: SnackbarHostState, modifier: Mod
         }
     }
 
+    ConfirmDialog(vm)
+
     val current = sheet
     if (current != null) {
         ModalBottomSheet(
@@ -213,6 +216,7 @@ fun CreateScreen(vm: CreateViewModel, snackbar: SnackbarHostState, modifier: Mod
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 when (current) {
+                    SheetType.SEARCH -> SearchSheetContent(vm)
                     SheetType.PREVIEW -> PreviewSheet(media, config.effectiveSeconds, vm)
                     SheetType.TOOLS -> ToolsSheet(media.size, vm) { sheet = null }
                     SheetType.DURATION -> {
@@ -249,8 +253,8 @@ fun CreateScreen(vm: CreateViewModel, snackbar: SnackbarHostState, modifier: Mod
                             valueRange = 0.5f..2f,
                         )
                         Note(
-                            "Đây là kiểu giọng bạn muốn. Danh sách giọng thật và chức năng nghe thử sẽ lấy từ " +
-                                "API của nhà cung cấp ở Giai đoạn 3; hiện chưa có giọng nào được tạo.",
+                            "Kiểu giọng ở đây chỉ định giọng điệu của kịch bản AI viết. Giọng đọc thật " +
+                                "(danh sách từ API, nghe thử) được chọn ở tab Cấu hình → Giọng đọc.",
                         )
                     }
                     SheetType.MUSIC -> OptionList("Nhạc nền", MusicOption.entries, config.music, APPLY_NOTE) { c ->
